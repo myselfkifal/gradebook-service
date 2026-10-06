@@ -1,156 +1,187 @@
-# gradebook.py -- the department gradebook service
-# started by someone who left. it works. don't touch it.
+"""HTTP API server for gradebook-service with strict error handling and types."""
+
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
-import os
+import logging
+from pathlib import Path
 import sys
-import datetime
-import http.server
+from typing import Any, Dict, Tuple
 
-DATA = "gradebook.json"
-STATE = {}
+from errors import ConflictError, GradebookError, NotFoundError, ValidationError
+import models
+
+logging.basicConfig(level=logging.INFO)
+
+DATA_FILE = Path("gradebook.json")
+
+STATE: Dict[str, Any] = {
+    "students": {},
+    "assessments": {},
+    "marks": [],
+}
 
 
-def load():
-    global STATE
+def load_state() -> None:
+    """Load gradebook state from disk file."""
+    if not DATA_FILE.exists():
+        return
     try:
-        f = open(DATA)
-        STATE = json.load(f)
-        f.close()
-    except:
-        STATE = {"students": {}, "assessments": {}, "marks": []}
+        data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            STATE["students"] = data.get("students", {})
+            STATE["assessments"] = data.get("assessments", {})
+            STATE["marks"] = data.get("marks", [])
+    except Exception as err:
+        raise SystemExit(f"gradebook.json exists but is not valid JSON: {err}") from err
 
 
-def save():
+def save_state() -> None:
+    """Save gradebook state to disk file."""
+    DATA_FILE.write_text(json.dumps(STATE, indent=2), encoding="utf-8")
+
+
+def handle_get(path: str) -> Tuple[int, Any]:
+    """Handle HTTP GET routes."""
+    if path == "/students":
+        return 200, list(STATE["students"].values())
+    if path.startswith("/students/"):
+        sid = path.split("/students/", 1)[1]
+        if sid not in STATE["students"]:
+            raise NotFoundError("student not found")
+        return 200, STATE["students"][sid]
+    if path == "/assessments":
+        return 200, list(STATE["assessments"].values())
+    if path == "/marks":
+        return 200, STATE["marks"]
+    if path == "/report":
+        report = []
+        for sid, student in STATE["students"].items():
+            total_weighted_percentage = 0.0
+            for mark in STATE["marks"]:
+                if mark["student"] == sid:
+                    aid = mark["assessment"]
+                    if aid in STATE["assessments"]:
+                        ass = STATE["assessments"][aid]
+                        pct = (mark["score"] / ass["total"]) * ass["weight"]
+                        total_weighted_percentage += pct
+            report.append({
+                "student": student,
+                "percentage": round(total_weighted_percentage, 2),
+            })
+        return 200, report
+    raise NotFoundError("unknown route")
+
+
+def handle_post(path: str, raw_body: str) -> Tuple[int, Any]:
+    """Handle HTTP POST routes."""
     try:
-        f = open(DATA, "w")
-        json.dump(STATE, f)
-        f.close()
-    except:
-        pass
+        body = json.loads(raw_body)
+    except json.JSONDecodeError:
+        raise ValidationError("body is not valid JSON") from None
+
+    if path == "/students":
+        st = models.parse_student(body)
+        if st.id in STATE["students"]:
+            raise ConflictError("student id already exists")
+        STATE["students"][st.id] = {"id": st.id, "name": st.name}
+        save_state()
+        return 200, STATE["students"][st.id]
+
+    if path == "/assessments":
+        ass = models.parse_assessment(body)
+        if ass.id in STATE["assessments"]:
+            raise ConflictError("assessment id already exists")
+        STATE["assessments"][ass.id] = {
+            "id": ass.id,
+            "title": ass.title,
+            "weight": ass.weight,
+            "total": ass.total,
+        }
+        save_state()
+        return 200, STATE["assessments"][ass.id]
+
+    if path == "/marks":
+        mk = models.parse_mark(body)
+        if mk.student not in STATE["students"]:
+            raise NotFoundError("unknown student")
+        if mk.assessment not in STATE["assessments"]:
+            raise NotFoundError("unknown assessment")
+        ass = STATE["assessments"][mk.assessment]
+        if mk.score > ass["total"]:
+            raise ValidationError("score is above total")
+        mark_dict = {
+            "student": mk.student,
+            "assessment": mk.assessment,
+            "score": mk.score,
+        }
+        STATE["marks"].append(mark_dict)
+        save_state()
+        return 200, mark_dict
+
+    raise NotFoundError("unknown route")
 
 
-def pct(sid):
-    total = 0
-    got = 0
-    for m in STATE["marks"]:
-        if m["student"] == sid:
-            a = STATE["assessments"].get(m["assessment"])
-            if a:
-                got = got + float(m["score"]) * float(a["weight"]) / float(a["total"])
-                total = total + float(a["weight"])
-    if total == 0:
-        return "0"
-    return str(round(got, 2))
+class GradebookHandler(BaseHTTPRequestHandler):
+    """HTTP request handler for gradebook API."""
 
-
-class Handler(http.server.BaseHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-    def _send(self, code, obj):
-        body = json.dumps(obj).encode()
-        self.send_response(code)
+    def send_json(self, status: int, data: Any) -> None:
+        """Send JSON response."""
+        body_bytes = json.dumps(data).encode("utf-8")
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(len(body_bytes)))
         self.end_headers()
-        self.wfile.write(body)
+        self.wfile.write(body_bytes)
 
-    def do_GET(self):
-        if self.path == "/students":
-            self._send(200, list(STATE["students"].values()))
-        elif self.path.startswith("/students/"):
-            sid = self.path.split("/")[2]
-            if sid in STATE["students"]:
-                s = dict(STATE["students"][sid])
-                s["percentage"] = pct(sid)
-                self._send(200, s)
-            else:
-                self._send(200, {"error": "not found"})
-        elif self.path == "/assessments":
-            self._send(200, list(STATE["assessments"].values()))
-        elif self.path == "/report":
-            out = []
-            for sid in STATE["students"]:
-                out.append({"id": sid, "name": STATE["students"][sid]["name"], "pct": pct(sid)})
-            self._send(200, out)
-        else:
-            self._send(200, {"error": "unknown"})
-
-    def do_POST(self):
-        n = int(self.headers.get("Content-Length", 0))
-        raw = self.rfile.read(n)
+    def dispatch(self, method: str) -> None:
+        """Dispatch HTTP requests with error boundary mapping."""
         try:
-            d = json.loads(raw)
-        except:
-            self._send(200, {"error": "bad json"})
-            return
+            if method == "GET":
+                status, body = handle_get(self.path)
+            elif method == "POST":
+                length_hdr = self.headers.get("Content-Length", "")
+                try:
+                    length = int(length_hdr)
+                except ValueError:
+                    raise ValidationError("Content-Length is not a number") from None
+                raw_body = self.rfile.read(length).decode("utf-8")
+                status, body = handle_post(self.path, raw_body)
+            else:
+                raise NotFoundError("method not supported")
+            self.send_json(status, body)
+        except ValidationError as err:
+            self.send_json(400, {"error": str(err)})
+        except ConflictError as err:
+            self.send_json(409, {"error": str(err)})
+        except NotFoundError as err:
+            self.send_json(404, {"error": str(err)})
+        except Exception as err:
+            logging.exception("Unhandled error")
+            self.send_json(500, {"error": "internal error"})
 
-        if self.path == "/students":
-            if "id" not in d or d["id"] == "":
-                self._send(200, {"error": "id required"})
-                return
-            if "name" not in d or d["name"] == "":
-                self._send(200, {"error": "name required"})
-                return
-            if d["id"] in STATE["students"]:
-                self._send(200, {"error": "exists"})
-                return
-            STATE["students"][d["id"]] = {
-                "id": d["id"],
-                "name": d["name"],
-                "joined": str(datetime.datetime.now()),
-            }
-            save()
-            self._send(200, STATE["students"][d["id"]])
+    def do_GET(self) -> None:
+        """Handle GET requests."""
+        self.dispatch("GET")
 
-        elif self.path == "/assessments":
-            if "id" not in d or d["id"] == "":
-                self._send(200, {"error": "id required"})
-                return
-            if "title" not in d:
-                self._send(200, {"error": "title required"})
-                return
-            STATE["assessments"][d["id"]] = {
-                "id": d["id"],
-                "title": d["title"],
-                "weight": d.get("weight", "0"),
-                "total": d.get("total", "100"),
-            }
-            save()
-            self._send(200, STATE["assessments"][d["id"]])
-
-        elif self.path == "/marks":
-            if "student" not in d or d["student"] == "":
-                self._send(200, {"error": "student required"})
-                return
-            if "assessment" not in d:
-                self._send(200, {"error": "assessment required"})
-                return
-            if d["student"] not in STATE["students"]:
-                self._send(200, {"error": "no such student"})
-                return
-            STATE["marks"].append(
-                {
-                    "student": d["student"],
-                    "assessment": d["assessment"],
-                    "score": d.get("score", "0"),
-                    "at": str(datetime.datetime.now()),
-                }
-            )
-            save()
-            print("recorded mark for " + d["student"] + " score " + str(d.get("score")))
-            self._send(200, {"ok": True})
-        else:
-            self._send(200, {"error": "unknown"})
+    def do_POST(self) -> None:
+        """Handle POST requests."""
+        self.dispatch("POST")
 
 
-def main(argv=sys.argv):
-    load()
-    port = 8000
-    if len(argv) > 1:
-        port = int(argv[1])
-    print("gradebook on " + str(port))
-    http.server.HTTPServer(("", port), Handler).serve_forever()
+def main() -> None:
+    """Main entrypoint for gradebook service."""
+    port_str = sys.argv[1] if len(sys.argv) > 1 else "8000"
+    try:
+        port = int(port_str)
+        if not (1 <= port <= 65535):
+            raise ValueError()
+    except ValueError:
+        raise SystemExit(f"invalid port number: {port_str}") from None
+
+    load_state()
+    logging.info(f"gradebook listening on {port}")
+    server = HTTPServer(("localhost", port), GradebookHandler)
+    server.serve_forever()
 
 
 if __name__ == "__main__":
