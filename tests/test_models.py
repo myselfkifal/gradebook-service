@@ -2,7 +2,7 @@
 
 import pytest
 from errors import ValidationError
-from models import Assessment, parse_assessment, parse_number
+from models import Assessment, parse_assessment, parse_mark, parse_number
 
 
 def test_numeric_string_accepted() -> None:
@@ -25,7 +25,7 @@ def test_zero_total_rejected() -> None:
 
 def test_negative_score_rejected() -> None:
     with pytest.raises(ValidationError):
-        parse_number(-5.0, "score")
+        parse_mark({"student": "S1", "assessment": "A1", "score": -5.0})
 
 
 def test_missing_field_rejected() -> None:
