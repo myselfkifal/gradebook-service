@@ -1,7 +1,8 @@
 """Data models and input parser functions for gradebook-service."""
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+
 from errors import ValidationError
 
 

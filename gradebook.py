@@ -1,20 +1,21 @@
 """HTTP API server for gradebook-service with strict error handling and types."""
 
-from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import logging
-from pathlib import Path
 import sys
-from typing import Any, Dict, Tuple
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from typing import Any
 
-from errors import ConflictError, GradebookError, NotFoundError, ValidationError
 import models
+from errors import ConflictError, NotFoundError, ValidationError
 
 logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 DATA_FILE = Path("gradebook.json")
 
-STATE: Dict[str, Any] = {
+STATE: dict[str, Any] = {
     "students": {},
     "assessments": {},
     "marks": [],
@@ -40,7 +41,7 @@ def save_state() -> None:
     DATA_FILE.write_text(json.dumps(STATE, indent=2), encoding="utf-8")
 
 
-def handle_get(path: str) -> Tuple[int, Any]:
+def handle_get(path: str) -> tuple[int, Any]:
     """Handle HTTP GET routes."""
     if path == "/students":
         return 200, list(STATE["students"].values())
@@ -72,7 +73,7 @@ def handle_get(path: str) -> Tuple[int, Any]:
     raise NotFoundError("unknown route")
 
 
-def handle_post(path: str, raw_body: str) -> Tuple[int, Any]:
+def handle_post(path: str, raw_body: str) -> tuple[int, Any]:
     """Handle HTTP POST routes."""
     try:
         body = json.loads(raw_body)
@@ -155,8 +156,8 @@ class GradebookHandler(BaseHTTPRequestHandler):
             self.send_json(409, {"error": str(err)})
         except NotFoundError as err:
             self.send_json(404, {"error": str(err)})
-        except Exception as err:
-            logging.exception("Unhandled error")
+        except Exception:
+            logger.exception("Unhandled error")
             self.send_json(500, {"error": "internal error"})
 
     def do_GET(self) -> None:
@@ -179,7 +180,7 @@ def main() -> None:
         raise SystemExit(f"invalid port number: {port_str}") from None
 
     load_state()
-    logging.info(f"gradebook listening on {port}")
+    logger.info("gradebook listening on %s", port)
     server = HTTPServer(("localhost", port), GradebookHandler)
     server.serve_forever()
 
