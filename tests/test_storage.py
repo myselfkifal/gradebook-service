@@ -4,8 +4,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-import gradebook
 import pytest
+
+import gradebook
 
 
 @pytest.fixture

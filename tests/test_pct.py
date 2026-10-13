@@ -1,8 +1,10 @@
 """Tests for the pct() percentage calculation."""
 
 from typing import Any
-import gradebook
+
 import pytest
+
+import gradebook
 
 
 @pytest.mark.parametrize(("marks_input", "expected"), [

@@ -1,7 +1,9 @@
 """Shared pytest fixtures for gradebook-service tests."""
 
 from typing import Any
+
 import pytest
+
 import gradebook
 
 
