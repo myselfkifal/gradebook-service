@@ -13,7 +13,7 @@ from errors import ConflictError, NotFoundError, ValidationError
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-DATA_FILE = Path("gradebook.json")
+DATA = Path("gradebook.json")
 
 STATE: dict[str, Any] = {
     "students": {},
@@ -22,23 +22,22 @@ STATE: dict[str, Any] = {
 }
 
 
-def load_state() -> None:
-    """Load gradebook state from disk file."""
-    if not DATA_FILE.exists():
-        return
-    try:
-        data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
-        if isinstance(data, dict):
-            STATE["students"] = data.get("students", {})
-            STATE["assessments"] = data.get("assessments", {})
-            STATE["marks"] = data.get("marks", [])
-    except Exception as err:
-        raise SystemExit(f"gradebook.json exists but is not valid JSON: {err}") from err
+def load() -> dict[str, Any]:
+    """Load gradebook from disk; return default dict if file absent."""
+    if not DATA.exists():
+        return {"students": {}, "assessments": {}, "marks": []}
+    data = json.loads(DATA.read_text(encoding="utf-8"))
+    if isinstance(data, dict):
+        return {
+            "students": data.get("students", {}),
+            "assessments": data.get("assessments", {}),
+            "marks": data.get("marks", []),
+        }
+    return {"students": {}, "assessments": {}, "marks": []}
 
-
-def save_state() -> None:
+def save() -> None:
     """Save gradebook state to disk file."""
-    DATA_FILE.write_text(json.dumps(STATE, indent=2), encoding="utf-8")
+    DATA.write_text(json.dumps(STATE, indent=2), encoding="utf-8")
 
 
 
@@ -101,7 +100,7 @@ def handle_post(path: str, raw_body: str) -> tuple[int, Any]:
         if st.id in STATE["students"]:
             raise ConflictError("student id already exists")
         STATE["students"][st.id] = {"id": st.id, "name": st.name}
-        save_state()
+        save()
         return 200, STATE["students"][st.id]
 
     if path == "/assessments":
@@ -114,7 +113,7 @@ def handle_post(path: str, raw_body: str) -> tuple[int, Any]:
             "weight": ass.weight,
             "total": ass.total,
         }
-        save_state()
+        save()
         return 200, STATE["assessments"][ass.id]
 
     if path == "/marks":
@@ -132,7 +131,7 @@ def handle_post(path: str, raw_body: str) -> tuple[int, Any]:
             "score": mk.score,
         }
         STATE["marks"].append(mark_dict)
-        save_state()
+        save()
         return 200, mark_dict
 
     raise NotFoundError("unknown route")
@@ -195,7 +194,7 @@ def main() -> None:
     except ValueError:
         raise SystemExit(f"invalid port number: {port_str}") from None
 
-    load_state()
+    STATE.update(load())
     logger.info("gradebook listening on %s", port)
     server = HTTPServer(("localhost", port), GradebookHandler)
     server.serve_forever()
