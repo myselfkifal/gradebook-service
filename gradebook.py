@@ -41,6 +41,22 @@ def save_state() -> None:
     DATA_FILE.write_text(json.dumps(STATE, indent=2), encoding="utf-8")
 
 
+
+def pct(student_id: str) -> str:
+    """Return the weighted percentage score for a student as a string."""
+    has_mark = False
+    total = 0.0
+    for mark in STATE["marks"]:
+        if mark["student"] == student_id:
+            aid = mark["assessment"]
+            if aid in STATE["assessments"]:
+                has_mark = True
+                ass = STATE["assessments"][aid]
+                total += (mark["score"] / ass["total"]) * ass["weight"]
+    if not has_mark:
+        return "0"
+    return str(round(total, 1))
+
 def handle_get(path: str) -> tuple[int, Any]:
     """Handle HTTP GET routes."""
     if path == "/students":
