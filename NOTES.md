@@ -1,44 +1,28 @@
-# Task 2: Service Failure Analysis
+# Lab 04: Unit Testing with pytest and Test Doubles
 
-## Request Results
+## Task 8: Proving Tests Can Fail & Test Doubles Analysis
 
-### (a) GET /students/NOPE
-
-- **Command:** `curl.exe -i http://localhost:8000/students/NOPE`
-- **Result:** Status Code 404 / Server returned Not Found error or unhandled route.
-
-### (b) POST /students with body 5
-
-- **Command:** `curl.exe -i -X POST http://localhost:8000/students -d "5"`
-- **Result:** Server crashed / unhandled exception (AttributeError or TypeError because body is not a JSON object).
-
-### (c) POST mark with score "abc"
-
-- **Command:** `curl.exe -i -X POST http://localhost:8000/marks -d '{"student":"S1","assessment":"A1","score":"abc"}'`
-- **Result:** Invalid data saved or ValueError when computing percentages later.
-
-### (d) Zero assessment total
-
-- **Command:** Assessment created with total "0".
-- **Result:** ZeroDivisionError when generating `/report`.
-
-### (e) Mark for non-existent assessment
-
-- **Command:** POST a mark referencing an assessment ID that does not exist.
-- **Result:** Key/Reference error, invalid mark saved without validation.
+### Mutation Failure Output
+When temporarily changing `/` to `*` in `gradebook.py` within `pct()`:
+```
+======================== 3 failed, 25 passed in 0.36s =========================
+```
 
 ---
 
-## Why gradebook.json had to be deleted
+### Test Doubles Analysis Questions
 
-`gradebook.json` had to be deleted between tests because the current service blindly saves corrupted or bad state to disk. Without clearing the file, bad state persists and breaks subsequent runs.
+1. **Which test uses a stub?**
+   - `tests/test_add_mark.py` uses a **stub clock** (`stub_clock()`) that returns a fixed deterministic timestamp (`"2026-10-12 09:00:00"`) instead of invoking the real non-deterministic system clock.
 
----
+2. **Which test uses a fake?**
+   - `tests/test_add_mark.py` uses the `state` fixture (and `tests/test_pct.py` uses `loaded`) as a **fake gradebook**—a lightweight in-memory dictionary providing a working data store without hitting the disk.
 
-## Bare Except Lines (ruff check .)
+3. **Which test uses a mock?**
+   - `tests/test_add_mark.py` uses `unittest.mock.Mock()` for the `save` parameter to record and verify behavior (asserting `save` is called exactly once on valid marks and never called on bad marks).
 
-Running `ruff check .` identified bare `except:` statements at:
+4. **Why you did not mock pct()?**
+   - `pct()` is pure domain logic whose calculation accuracy is what we are testing; mocking `pct()` would replace the actual formula with hardcoded behavior and test nothing of value.
 
-- `gradebook.py`: line 38 (`except:`)
-- `gradebook.py`: line 46 (`except:`)
-- `gradebook.py`: line 55 (`except:`)
+5. **Why you did not mock the file in Task 5?**
+   - Task 5 is designed to verify real disk storage behavior (file creation, JSON serialization, and corrupt JSON decoding); mocking file I/O can hide operating system quirks or syntax errors, whereas using `tmp_path` tests real files safely in an isolated temporary directory.
