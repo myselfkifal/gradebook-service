@@ -3,6 +3,8 @@
 import json
 import logging
 import sys
+from collections.abc import Callable
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
@@ -55,6 +57,37 @@ def pct(student_id: str) -> str:
     if not has_mark:
         return "0"
     return str(round(total, 1))
+
+
+def now() -> str:
+    """Return the current timestamp as a formatted string."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def add_mark(
+    state: dict[str, Any],
+    mark: models.Mark,
+    now: Callable[[], str],
+    save: Callable[[], None],
+) -> dict[str, Any]:
+    """Validate and append a mark; raise on bad data; call save on success."""
+    if mark.student not in state["students"]:
+        raise NotFoundError("unknown student")
+    if mark.assessment not in state["assessments"]:
+        raise NotFoundError("unknown assessment")
+    ass = state["assessments"][mark.assessment]
+    if mark.score > ass["total"]:
+        raise ValidationError("score is above total")
+    mark_dict: dict[str, Any] = {
+        "student": mark.student,
+        "assessment": mark.assessment,
+        "score": mark.score,
+        "at": now(),
+    }
+    state["marks"].append(mark_dict)
+    save()
+    return mark_dict
+
 
 def handle_get(path: str) -> tuple[int, Any]:
     """Handle HTTP GET routes."""
@@ -118,20 +151,7 @@ def handle_post(path: str, raw_body: str) -> tuple[int, Any]:
 
     if path == "/marks":
         mk = models.parse_mark(body)
-        if mk.student not in STATE["students"]:
-            raise NotFoundError("unknown student")
-        if mk.assessment not in STATE["assessments"]:
-            raise NotFoundError("unknown assessment")
-        ass = STATE["assessments"][mk.assessment]
-        if mk.score > ass["total"]:
-            raise ValidationError("score is above total")
-        mark_dict = {
-            "student": mk.student,
-            "assessment": mk.assessment,
-            "score": mk.score,
-        }
-        STATE["marks"].append(mark_dict)
-        save()
+        mark_dict = add_mark(STATE, mk, now, save)
         return 200, mark_dict
 
     raise NotFoundError("unknown route")
