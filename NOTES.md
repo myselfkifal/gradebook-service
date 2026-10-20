@@ -60,3 +60,8 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 - **What coverage told us**: Code coverage told us exactly which statements and branches were executed during test execution.
 - **What coverage could not tell us**: Coverage could not tell us whether any assertions were made or whether the program logic was actually correct, as shown by a test without assertions achieving near-complete line coverage of a mutated, broken pct() calculation.
 - **Function in `gradebook.py` with no test at all**: `handle_get()` (and `main()`).
+
+## Task 6: Boundary Value Analysis
+- **Failing Boundary Test upon mutating > to >= in dd_mark**:
+  `tests/test_boundaries.py::test_add_mark_score_boundaries_accepted[20.0]`
+- **Failure Cause**: Mutating the operator to >= caused valid boundary score 20 on an assessment with total 20 to be rejected with `ValidationError: score is above total`, proving the boundary test catches off-by-one errors.
