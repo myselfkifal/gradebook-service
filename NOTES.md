@@ -65,3 +65,10 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 - **Failing Boundary Test upon mutating > to >= in dd_mark**:
   `tests/test_boundaries.py::test_add_mark_score_boundaries_accepted[20.0]`
 - **Failure Cause**: Mutating the operator to >= caused valid boundary score 20 on an assessment with total 20 to be rejected with `ValidationError: score is above total`, proving the boundary test catches off-by-one errors.
+
+## Task 7: Property-Based Testing with Hypothesis
+- **Hypothesis Counterexample**:
+  `scores = [1, 20]` (produced `float('10.5') > 10.0`)
+- **Defect Explanation**:
+  When multiple marks are submitted for the same student and assessment, `add_mark` appends each mark instead of overwriting the previous one.
+  Consequently, `pct()` aggregates multiple marks for the same assessment, causing the student's weighted percentage to exceed the assessment's maximum allocated weight.
