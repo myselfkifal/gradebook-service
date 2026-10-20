@@ -54,3 +54,9 @@ Cycle 3 (([60], 40)) did **not** fail first. Because sum([60]) + 40 equals exact
 FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors.ValidationError: Total assessment weight cannot exceed 100
 `
 (Caused by floating-point addition 9.3 + 27.3 + 33.7 + 29.7 producing 100.00000000000001 > 100; solved with tolerance 1e-9.)
+
+## Task 5: Coverage Analysis and Quality Limitations
+- **New Total Coverage after Task 4**: 53%
+- **What coverage told us**: Code coverage told us exactly which statements and branches were executed during test execution.
+- **What coverage could not tell us**: Coverage could not tell us whether any assertions were made or whether the program logic was actually correct, as shown by a test without assertions achieving near-complete line coverage of a mutated, broken pct() calculation.
+- **Function in `gradebook.py` with no test at all**: `handle_get()` (and `main()`).
