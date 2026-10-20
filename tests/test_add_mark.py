@@ -72,3 +72,22 @@ def test_bad_mark_raises_and_does_not_save(
         add_mark(state, mark, stub_clock, save)
     assert state["marks"] == []
     save.assert_not_called()
+
+
+def test_new_mark_replaces_old_mark_for_same_student_and_assessment(
+    state: dict[str, Any],
+) -> None:
+    mark1 = models.Mark(student="S1", assessment="A1", score=5.0)
+    mark2 = models.Mark(student="S1", assessment="A1", score=18.0)
+    save = Mock()
+
+    add_mark(state, mark1, stub_clock, save)
+    res = add_mark(state, mark2, stub_clock, save)
+
+    assert res["score"] == 18.0
+    matching = [
+        m for m in state["marks"]
+        if m["student"] == "S1" and m["assessment"] == "A1"
+    ]
+    assert len(matching) == 1
+    assert matching[0]["score"] == 18.0

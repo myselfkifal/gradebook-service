@@ -100,6 +100,10 @@ def add_mark(
     ass = state["assessments"][mark.assessment]
     if mark.score > ass["total"]:
         raise ValidationError("score is above total")
+    state["marks"] = [
+        m for m in state["marks"]
+        if not (m["student"] == mark.student and m["assessment"] == mark.assessment)
+    ]
     mark_dict: dict[str, Any] = {
         "student": mark.student,
         "assessment": mark.assessment,

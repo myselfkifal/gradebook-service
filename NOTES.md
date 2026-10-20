@@ -72,3 +72,15 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 - **Defect Explanation**:
   When multiple marks are submitted for the same student and assessment, `add_mark` appends each mark instead of overwriting the previous one.
   Consequently, `pct()` aggregates multiple marks for the same assessment, causing the student's weighted percentage to exceed the assessment's maximum allocated weight.
+
+## Task 8: Defect Fix, Verification & Final Coverage
+- **Fix Description**: Updated `add_mark()` to remove any existing mark for the same student and assessment prior to adding the new mark, enforcing the single-mark-per-assessment rule.
+- **Verification**:
+  - Re-enabled property test `test_student_pct_never_exceeds_assessment_weight` (removed `xfail`); passed cleanly.
+  - Added and passed `test_new_mark_replaces_old_mark_for_same_student_and_assessment`.
+  - All 47 test cases in test suite passed in 3.83s.
+- **Static Analysis Results**:
+  - `ruff check .` -> All checks passed!
+  - `mypy gradebook.py` -> Success: no issues found.
+  - `mypy --strict errors.py models.py rules.py` -> Success: no issues found.
+- **Final Total Coverage**: 54%

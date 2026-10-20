@@ -3,15 +3,14 @@
 from typing import Any
 from unittest.mock import Mock, patch
 
-import pytest
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 import gradebook
 import models
 from gradebook import add_mark
 
 
-@pytest.mark.xfail(strict=True, reason="duplicate marks are all counted")
 @given(scores=st.lists(st.integers(min_value=0, max_value=20), min_size=1, max_size=5))
 def test_student_pct_never_exceeds_assessment_weight(scores: list[int]) -> None:
     state: dict[str, Any] = {
