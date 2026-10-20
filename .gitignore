@@ -5,3 +5,19 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 gradebook.json
+
+# Lab reports — NEVER push to GitHub
+*.docx
+*.doc
+
+# Screenshot folders — local only
+screenshots/
+screenshots_lab04/
+
+# Coverage and Hypothesis
+.hypothesis/
+.coverage
+htmlcov/
+
+# Lab 5 screenshots
+screenshots_lab05/

@@ -26,3 +26,9 @@ When temporarily changing `/` to `*` in `gradebook.py` within `pct()`:
 
 5. **Why you did not mock the file in Task 5?**
    - Task 5 is designed to verify real disk storage behavior (file creation, JSON serialization, and corrupt JSON decoding); mocking file I/O can hide operating system quirks or syntax errors, whereas using `tmp_path` tests real files safely in an isolated temporary directory.
+
+# Lab 05: Test-Driven Development and Boundary Cases
+
+## Task 1: Baseline Test Coverage
+- **Total coverage**: 50%
+- **File with lowest coverage**: `gradebook.py` (36% coverage, 93 missing statements)
