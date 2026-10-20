@@ -15,3 +15,7 @@ def test_weight_exceeds_100_raises_validation_error() -> None:
 
 def test_weight_exactly_100_fits() -> None:
     ensure_weight_fits([60], 40)
+
+
+def test_weight_floating_point_imprecision_fits() -> None:
+    ensure_weight_fits([9.3, 27.3, 33.7], 29.7)

@@ -32,3 +32,25 @@ When temporarily changing `/` to `*` in `gradebook.py` within `pct()`:
 ## Task 1: Baseline Test Coverage
 - **Total coverage**: 50%
 - **File with lowest coverage**: `gradebook.py` (36% coverage, 93 missing statements)
+
+## Task 2: TDD Cycles for ensure_weight_fits
+
+### Cycle 1 Failure Message:
+`	ext
+ModuleNotFoundError: No module named 'rules'
+(ImportError while importing test module 'tests/test_rules.py')
+`
+
+### Cycle 2 Failure Message:
+`	ext
+FAILED tests/test_rules.py::test_weight_exceeds_100_raises_validation_error - Failed: DID NOT RAISE ValidationError
+`
+
+### Cycle 3 Status:
+Cycle 3 (([60], 40)) did **not** fail first. Because sum([60]) + 40 equals exactly 100 and the rule > 100 already allowed an exact sum of 100, the test passed immediately, pinning down the upper boundary.
+
+### Cycle 4 Failure Message:
+`	ext
+FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors.ValidationError: Total assessment weight cannot exceed 100
+`
+(Caused by floating-point addition 9.3 + 27.3 + 33.7 + 29.7 producing 100.00000000000001 > 100; solved with tolerance 1e-9.)
