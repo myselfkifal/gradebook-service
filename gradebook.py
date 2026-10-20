@@ -11,6 +11,7 @@ from typing import Any
 
 import models
 from errors import ConflictError, NotFoundError, ValidationError
+from rules import ensure_weight_fits
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -62,6 +63,27 @@ def pct(student_id: str) -> str:
 def now() -> str:
     """Return the current timestamp as a formatted string."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def add_assessment(
+    state: dict[str, Any],
+    assessment: models.Assessment,
+    save: Callable[[], None],
+) -> dict[str, Any]:
+    """Validate and store an assessment; ensure total weight fits within 100."""
+    if assessment.id in state["assessments"]:
+        raise ConflictError("assessment id already exists")
+    existing_weights = [ass["weight"] for ass in state["assessments"].values()]
+    ensure_weight_fits(existing_weights, assessment.weight)
+    ass_dict: dict[str, Any] = {
+        "id": assessment.id,
+        "title": assessment.title,
+        "weight": assessment.weight,
+        "total": assessment.total,
+    }
+    state["assessments"][assessment.id] = ass_dict
+    save()
+    return ass_dict
 
 
 def add_mark(
@@ -138,16 +160,8 @@ def handle_post(path: str, raw_body: str) -> tuple[int, Any]:
 
     if path == "/assessments":
         ass = models.parse_assessment(body)
-        if ass.id in STATE["assessments"]:
-            raise ConflictError("assessment id already exists")
-        STATE["assessments"][ass.id] = {
-            "id": ass.id,
-            "title": ass.title,
-            "weight": ass.weight,
-            "total": ass.total,
-        }
-        save()
-        return 200, STATE["assessments"][ass.id]
+        ass_dict = add_assessment(STATE, ass, save)
+        return 200, ass_dict
 
     if path == "/marks":
         mk = models.parse_mark(body)
