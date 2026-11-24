@@ -187,18 +187,22 @@ class GradebookHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body_bytes)
 
+    def _read_json(self) -> str:
+        """Read the request body as a UTF-8 string."""
+        length_hdr = self.headers.get("Content-Length", "")
+        try:
+            length = int(length_hdr)
+        except ValueError:
+            raise ValidationError("Content-Length is not a number") from None
+        return self.rfile.read(length).decode("utf-8")
+
     def dispatch(self, method: str) -> None:
         """Dispatch HTTP requests with error boundary mapping."""
         try:
             if method == "GET":
                 status, body = handle_get(self.path)
             elif method == "POST":
-                length_hdr = self.headers.get("Content-Length", "")
-                try:
-                    length = int(length_hdr)
-                except ValueError:
-                    raise ValidationError("Content-Length is not a number") from None
-                raw_body = self.rfile.read(length).decode("utf-8")
+                raw_body = self._read_json()
                 status, body = handle_post(self.path, raw_body)
             else:
                 raise NotFoundError("method not supported")
