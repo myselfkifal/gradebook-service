@@ -90,6 +90,17 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 
 | Bug | Cause | Fix | Test |
 | --- | --- | --- | --- |
-| A: Student URL with trailing slash | Pending | Pending | Pending |
+| A: Student URL with trailing slash | Student lookup included the trailing slash or query string in the ID | Remove query string and trailing slash before extracting the ID | test_student_is_found_with_url_variants: all three URLs return 200 |
 | B: Failed assessment save leaves a trace | Pending | Pending | Pending |
 | C: Invalid UTF-8 request returns 500 | Pending | Pending | Pending |
+
+### Lab 06 Task 3 Bug A evidence
+
+- Reproduced with the untracked `check_trailing_slash.py`: HTTP 404, exit code 1.
+- The helper uses this project's `GradebookHandler` name instead of the manual's `Handler`.
+- Started `git bisect` and marked HEAD (`1b31f32`) bad.
+- Checked the suggested `HEAD~6` baseline (`e205531`) separately: it also returned HTTP 404 and exit code 1. Its original `path.split("/students/", 1)[1]` retains the trailing slash, just like `removeprefix`.
+- Therefore the manual's assumed good baseline is not good in this project. No first bad commit was established; no failing commit was falsely marked good. `git bisect reset` restored `bug-hunt`. Automated bisection remains pending a genuinely good historical baseline.
+- Before the fix, HTTP regression tests: 2 failed, 1 passed (slash and query variants returned 404).
+- Smallest fix: remove query text and trailing slash from the URL before extracting the student ID.
+- After the fix: all 50 tests passed; trailing-slash helper returned HTTP 200 and exit code 0.

@@ -122,7 +122,7 @@ def handle_get(path: str) -> tuple[int, Any]:
     if path == "/students":
         return 200, list(STATE["students"].values())
     if path.startswith("/students/"):
-        sid = path.removeprefix("/students/")
+        sid = path.split("?", 1)[0].rstrip("/").removeprefix("/students/")
         if sid not in STATE["students"]:
             raise NotFoundError("student not found")
         return 200, STATE["students"][sid]
