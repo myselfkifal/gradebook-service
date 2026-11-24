@@ -54,8 +54,8 @@ def pct(student_id: str) -> str:
             aid = mark["assessment"]
             if aid in STATE["assessments"]:
                 has_mark = True
-                ass = STATE["assessments"][aid]
-                total += (mark["score"] / ass["total"]) * ass["weight"]
+                assessment = STATE["assessments"][aid]
+                total += (mark["score"] / assessment["total"]) * assessment["weight"]
     if not has_mark:
         return "0"
     return str(round(total, 1))
