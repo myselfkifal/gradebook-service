@@ -100,7 +100,7 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 - The helper uses this project's `GradebookHandler` name instead of the manual's `Handler`.
 - Started `git bisect` and marked HEAD (`1b31f32`) bad.
 - Checked the suggested `HEAD~6` baseline (`e205531`) separately: it also returned HTTP 404 and exit code 1. Its original `path.split("/students/", 1)[1]` retains the trailing slash, just like `removeprefix`.
-- Therefore the manual's assumed good baseline is not good in this project. No first bad commit was established; no failing commit was falsely marked good. `git bisect reset` restored `bug-hunt`. Automated bisection remains pending a genuinely good historical baseline.
+- Therefore the manual's assumed good baseline is not good in this project. No first bad commit was established; no failing commit was falsely marked good. `git bisect reset` restored `bug-hunt`. A later investigation found a genuinely good older baseline; see the completed bisection evidence below.
 - Before the fix, HTTP regression tests: 2 failed, 1 passed (slash and query variants returned 404).
 - Smallest fix: remove query text and trailing slash from the URL before extracting the student ID.
 - After the fix: all 50 tests passed; trailing-slash helper returned HTTP 200 and exit code 0.
@@ -126,3 +126,96 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 - Cause: UTF-8 decoding failed before JSON parsing and reached the generic unexpected-error handler.
 - Fix: catch UnicodeDecodeError inside _read_json and raise ValidationError with the original cause. Existing dispatch maps ValidationError to HTTP 400; existing JSON parsing already handles JSONDecodeError.
 - After the fix: all 52 tests passed, including HTTP 400 for invalid UTF-8.
+
+### Completed Bug A historical bisection
+
+The suggested HEAD~6 baseline was bad, so bisection was completed in an isolated local clone with the same untracked helper (adapted to support both Handler and GradebookHandler).
+
+- Verified good baseline: `bbef50b` (HTTP 200, helper exit 0).
+- Bad endpoint before the fix: `1b31f32`.
+- First bad commit: `c32641005457a190cde75e531c2b0116cec2db1a` — Task 6 & 7: Add error boundary, logging, fail fast port check and type hints.
+- Last tested good predecessor: `b685097`.
+- The defect predates Lab 06; the Task 2 removeprefix refactor did not introduce it.
+- Ran git bisect reset after the investigation.
+
+Bisection terminal evidence:
+
+```text
+$ git checkout --detach bbef50b
+HEAD is now at bbef50b initial
+
+$ D:\software-construction-lab\gradebook-service\.venv\Scripts\python.exe check_trailing_slash.py
+GET /students/S1/ -> 200
+
+$ git bisect start 1b31f32 bbef50b
+Bisecting: 23 revisions left to test after this (roughly 5 steps)
+[178b73e00f78a07baab1b2f190050436383d1fae] Task 1: Add pytest.ini with pythonpath and testpaths
+
+$ git bisect run D:\software-construction-lab\gradebook-service\.venv\Scripts\python.exe check_trailing_slash.py
+running 'D:\software-construction-lab\gradebook-service\.venv\Scripts\python.exe' 'check_trailing_slash.py'
+127.0.0.1 - - [24/Nov/2026 13:44:13] "GET /students/S1/ HTTP/1.1" 404 -
+GET /students/S1/ -> 404
+Bisecting: 11 revisions left to test after this (roughly 4 steps)
+[8252afb78e601dac94faddd8d9e37784e4de1508] final v2
+running 'D:\software-construction-lab\gradebook-service\.venv\Scripts\python.exe' 'check_trailing_slash.py'
+GET /students/S1/ -> 200
+Bisecting: 5 revisions left to test after this (roughly 3 steps)
+[d9784b72aca33f3737f2cd7cf49573c8c56f701c] Task 4: Add Student, Assessment, and Mark frozen dataclasses with validation
+running 'D:\software-construction-lab\gradebook-service\.venv\Scripts\python.exe' 'check_trailing_slash.py'
+GET /students/S1/ -> 200
+Bisecting: 2 revisions left to test after this (roughly 2 steps)
+[3aca196788f312d551430c3447986fe16f6008c3] Task 8: Add unit tests for models and parsers
+running 'D:\software-construction-lab\gradebook-service\.venv\Scripts\python.exe' 'check_trailing_slash.py'
+127.0.0.1 - - [24/Nov/2026 13:44:16] "GET /students/S1/ HTTP/1.1" 404 -
+GET /students/S1/ -> 404
+Bisecting: 0 revisions left to test after this (roughly 1 step)
+[c32641005457a190cde75e531c2b0116cec2db1a] Task 6 & 7: Add error boundary, logging, fail fast port check and type hints
+running 'D:\software-construction-lab\gradebook-service\.venv\Scripts\python.exe' 'check_trailing_slash.py'
+127.0.0.1 - - [24/Nov/2026 13:44:17] "GET /students/S1/ HTTP/1.1" 404 -
+GET /students/S1/ -> 404
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[b685097d836979c32177270bdac6931b30c7efaa] Task 5: Add parse functions to models.py
+running 'D:\software-construction-lab\gradebook-service\.venv\Scripts\python.exe' 'check_trailing_slash.py'
+GET /students/S1/ -> 200
+c32641005457a190cde75e531c2b0116cec2db1a is the first bad commit
+commit c32641005457a190cde75e531c2b0116cec2db1a
+Author: myselfkifal <myselfkifal@gmail.com>
+Date:   Tue Oct 6 23:44:43 2026 +0500
+
+    Task 6 & 7: Add error boundary, logging, fail fast port check and type hints
+
+ gradebook.py | 315 ++++++++++++++++++++++++++++++++---------------------------
+ 1 file changed, 173 insertions(+), 142 deletions(-)
+bisect found first bad commit
+
+$ git bisect log
+# bad: [1b31f328fa6d957b4c8946e09dbc09622da160dc] Lab 06 Task 2.6: Rename pct assessment variable
+# good: [bbef50b5c75c3e56a412e99312340f9f99e59f7d] initial
+git bisect start '1b31f32' 'bbef50b'
+# bad: [178b73e00f78a07baab1b2f190050436383d1fae] Task 1: Add pytest.ini with pythonpath and testpaths
+git bisect bad 178b73e00f78a07baab1b2f190050436383d1fae
+# good: [8252afb78e601dac94faddd8d9e37784e4de1508] final v2
+git bisect good 8252afb78e601dac94faddd8d9e37784e4de1508
+# good: [d9784b72aca33f3737f2cd7cf49573c8c56f701c] Task 4: Add Student, Assessment, and Mark frozen dataclasses with validation
+git bisect good d9784b72aca33f3737f2cd7cf49573c8c56f701c
+# bad: [3aca196788f312d551430c3447986fe16f6008c3] Task 8: Add unit tests for models and parsers
+git bisect bad 3aca196788f312d551430c3447986fe16f6008c3
+# bad: [c32641005457a190cde75e531c2b0116cec2db1a] Task 6 & 7: Add error boundary, logging, fail fast port check and type hints
+git bisect bad c32641005457a190cde75e531c2b0116cec2db1a
+# good: [b685097d836979c32177270bdac6931b30c7efaa] Task 5: Add parse functions to models.py
+git bisect good b685097d836979c32177270bdac6931b30c7efaa
+# first bad commit: [c32641005457a190cde75e531c2b0116cec2db1a] Task 6 & 7: Add error boundary, logging, fail fast port check and type hints
+
+$ git bisect reset
+Previous HEAD position was b685097 Task 5: Add parse functions to models.py
+HEAD is now at bbef50b initial
+
+```
+
+### Lab 06 Task 6 Final verification
+
+- Deleted bad.bin and moved the helper to tools/check_trailing_slash.py; helper returned HTTP 200, exit 0.
+- pytest: 52 passed.
+- ruff check .: All checks passed!
+- mypy gradebook.py: Success, no issues found.
+- Lab reports and screenshots remain local and are not included in the lab commits.
