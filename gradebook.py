@@ -83,7 +83,12 @@ def add_assessment(
         "total": assessment.total,
     }
     state["assessments"][assessment.id] = ass_dict
-    save()
+    try:
+        save()
+    except OSError:
+        del state["assessments"][assessment.id]
+        logger.warning("could not save assessment %s; change rolled back", assessment.id)
+        raise
     return ass_dict
 
 

@@ -91,7 +91,7 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 | Bug | Cause | Fix | Test |
 | --- | --- | --- | --- |
 | A: Student URL with trailing slash | Student lookup included the trailing slash or query string in the ID | Remove query string and trailing slash before extracting the ID | test_student_is_found_with_url_variants: all three URLs return 200 |
-| B: Failed assessment save leaves a trace | Pending | Pending | Pending |
+| B: Failed assessment save leaves a trace | Assessment added to memory before save failed | Delete the new assessment on OSError, log a warning and re-raise | test_failed_save_leaves_no_trace |
 | C: Invalid UTF-8 request returns 500 | Pending | Pending | Pending |
 
 ### Lab 06 Task 3 Bug A evidence
@@ -104,3 +104,15 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 - Before the fix, HTTP regression tests: 2 failed, 1 passed (slash and query variants returned 404).
 - Smallest fix: remove query text and trailing slash from the URL before extracting the student ID.
 - After the fix: all 50 tests passed; trailing-slash helper returned HTTP 200 and exit code 0.
+
+### Lab 06 Task 4 Bug B evidence
+
+- Added `test_failed_save_leaves_no_trace` using `Assessment("A3", "Final", 10.0, 50.0)` and a save function raising `OSError("disk full")`.
+- Before fixing: the test failed because A3 remained in the assessments dictionary.
+- Inserted a temporary breakpoint immediately before save, ran pytest with `-s`, and inspected:
+  - `p assessment.id` -> `'A3'`
+  - `p list(state["assessments"])` -> `['A1', 'A2', 'A3']`
+  - `c` continued execution and reproduced the failing assertion.
+- Cause: in-memory state was changed before disk persistence, without rollback when persistence failed.
+- Removed the breakpoint. The fix catches OSError, deletes the inserted assessment, logs the rollback warning and re-raises the original error.
+- After the fix: all 51 tests passed.
