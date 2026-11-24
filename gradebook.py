@@ -94,6 +94,7 @@ def add_mark(
     save: Callable[[], None],
 ) -> dict[str, Any]:
     """Validate and append a mark; raise on bad data; call save on success."""
+    # All checks come first, so a rejected mark leaves no trace.
     if mark.student not in state["students"]:
         raise NotFoundError("unknown student")
     if mark.assessment not in state["assessments"]:
