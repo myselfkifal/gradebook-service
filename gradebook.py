@@ -45,7 +45,7 @@ def save() -> None:
 
 
 def pct(student_id: str) -> str:
-    """Return the weighted percentage score for a student as a string."""
+    """Return a student's weighted percentage as a string."""
     has_mark = False
     total = 0.0
     for mark in STATE["marks"]:
