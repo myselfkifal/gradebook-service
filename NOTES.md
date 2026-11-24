@@ -92,7 +92,7 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 | --- | --- | --- | --- |
 | A: Student URL with trailing slash | Student lookup included the trailing slash or query string in the ID | Remove query string and trailing slash before extracting the ID | test_student_is_found_with_url_variants: all three URLs return 200 |
 | B: Failed assessment save leaves a trace | Assessment added to memory before save failed | Delete the new assessment on OSError, log a warning and re-raise | test_failed_save_leaves_no_trace |
-| C: Invalid UTF-8 request returns 500 | Pending | Pending | Pending |
+| C: Invalid UTF-8 request returns 500 | UTF-8 decoding error escaped into the generic 500 handler | Convert UnicodeDecodeError to ValidationError in _read_json | test_body_that_is_not_utf8_is_a_bad_request expects 400 |
 
 ### Lab 06 Task 3 Bug A evidence
 
@@ -116,3 +116,13 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
 - Cause: in-memory state was changed before disk persistence, without rollback when persistence failed.
 - Removed the breakpoint. The fix catches OSError, deletes the inserted assessment, logs the rollback warning and re-raises the original error.
 - After the fix: all 51 tests passed.
+
+### Lab 06 Task 5 Bug C evidence
+
+- Created `bad.bin` with bytes `80 81 82` (hex).
+- Sent it with curl.exe to the real GradebookHandler on a free local port: HTTP 500 with `{"error": "internal error"}`. Used a free port instead of 8000 to avoid interfering with other local services.
+- Last traceback line: `UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 0: invalid start byte`.
+- Added `test_body_that_is_not_utf8_is_a_bad_request` first: failed because status was 500 rather than 400.
+- Cause: UTF-8 decoding failed before JSON parsing and reached the generic unexpected-error handler.
+- Fix: catch UnicodeDecodeError inside _read_json and raise ValidationError with the original cause. Existing dispatch maps ValidationError to HTTP 400; existing JSON parsing already handles JSONDecodeError.
+- After the fix: all 52 tests passed, including HTTP 400 for invalid UTF-8.

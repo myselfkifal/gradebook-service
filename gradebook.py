@@ -201,7 +201,10 @@ class GradebookHandler(BaseHTTPRequestHandler):
             length = int(length_hdr)
         except ValueError:
             raise ValidationError("Content-Length is not a number") from None
-        return self.rfile.read(length).decode("utf-8")
+        try:
+            return self.rfile.read(length).decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValidationError("body is not valid UTF-8") from exc
 
     def dispatch(self, method: str) -> None:
         """Dispatch HTTP requests with error boundary mapping."""
