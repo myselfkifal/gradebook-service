@@ -17,6 +17,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 DATA = Path("gradebook.json")
+DEFAULT_PORT = 8000
 
 STATE: dict[str, Any] = {
     "students": {},
@@ -228,7 +229,7 @@ class GradebookHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     """Main entrypoint for gradebook service."""
-    port_str = sys.argv[1] if len(sys.argv) > 1 else "8000"
+    port_str = sys.argv[1] if len(sys.argv) > 1 else str(DEFAULT_PORT)
     try:
         port = int(port_str)
         if not (1 <= port <= 65535):
