@@ -84,3 +84,12 @@ FAILED tests/test_rules.py::test_weight_floating_point_imprecision_fits - errors
   - `mypy gradebook.py` -> Success: no issues found.
   - `mypy --strict errors.py models.py rules.py` -> Success: no issues found.
 - **Final Total Coverage**: 54%
+
+
+## Lab 06 Debugging and Regression Tests
+
+| Bug | Cause | Fix | Test |
+| --- | --- | --- | --- |
+| A: Student URL with trailing slash | Pending | Pending | Pending |
+| B: Failed assessment save leaves a trace | Pending | Pending | Pending |
+| C: Invalid UTF-8 request returns 500 | Pending | Pending | Pending |
