@@ -2,34 +2,34 @@ from typing import Any
 
 
 def build_report(rows: list[dict[str, Any]]) -> str:
-    text = ""
-    sum_all = 0.0
-    for r in rows:
-        t = 0.0
-        for m in r["marks"]:
-            t = t + m["got"] / m["total"] * m["weight"]
-        if t >= 85:
-            g = "A"
-        elif t >= 70:
-            g = "B"
-        elif t >= 50:
-            g = "C"
+    report = ""
+    total_score = 0.0
+    for student in rows:
+        score = 0.0
+        for mark in student["marks"]:
+            score = score + mark["got"] / mark["total"] * mark["weight"]
+        if score >= 85:
+            grade = "A"
+        elif score >= 70:
+            grade = "B"
+        elif score >= 50:
+            grade = "C"
         else:
-            g = "F"
-        text = (
-            text + r["id"] + " " + r["name"] + " "
-            + str(round(t, 1)) + " " + g + "\n"
+            grade = "F"
+        report = (
+            report + student["id"] + " " + student["name"] + " "
+            + str(round(score, 1)) + " " + grade + "\n"
         )
-        sum_all = sum_all + t
+        total_score = total_score + score
     if len(rows) > 0:
-        avg = sum_all / len(rows)
-        if avg >= 85:
-            ag = "A"
-        elif avg >= 70:
-            ag = "B"
-        elif avg >= 50:
-            ag = "C"
+        average = total_score / len(rows)
+        if average >= 85:
+            average_grade = "A"
+        elif average >= 70:
+            average_grade = "B"
+        elif average >= 50:
+            average_grade = "C"
         else:
-            ag = "F"
-        text = text + "Class average " + str(round(avg, 1)) + " " + ag + "\n"
-    return text
+            average_grade = "F"
+        report = report + "Class average " + str(round(average, 1)) + " " + average_grade + "\n"
+    return report

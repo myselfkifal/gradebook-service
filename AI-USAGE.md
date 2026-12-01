@@ -16,3 +16,7 @@ No AI suggestions have been rejected so far. Refactoring has been deferred until
 ### Task 2 assistance
 
 Codex inspected build_report and generated the four-row code-smell table appended to NOTES.md, mapping each smell to the refactoring required by the manual. Existing lab notes were preserved. No production code or tests were changed in Task 2. Automated verification ran the full suite successfully with 56 passing tests. No generated suggestions have been rejected for this task; student review of the table is pending.
+
+### Task 3 assistance
+
+Codex renamed only Python variable identifiers in report.py: r to student, t to score, g to grade, m to mark, sum_all to total_score, avg to average, ag to average_grade and text to report. String contents, calculations, grade thresholds and control flow were preserved. The full suite passed with 56 tests; tests/test_report.py was unchanged. No suggestions were rejected for this task.
