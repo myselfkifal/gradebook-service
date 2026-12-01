@@ -219,3 +219,17 @@ HEAD is now at bbef50b initial
 - ruff check .: All checks passed!
 - mypy gradebook.py: Success, no issues found.
 - Lab reports and screenshots remain local and are not included in the lab commits.
+
+
+## Lab 07 Code Smells and Refactoring
+
+### Task 2 Code smell analysis
+
+| Smell | Where | Refactoring |
+| --- | --- | --- |
+| Unclear names | build_report uses r, t, g, m, sum_all, avg, ag and text, whose roles require reading surrounding code. | Rename to student, score, grade, mark, total_score, average, average_grade and report. |
+| Long function | build_report calculates weighted scores, assigns grades, formats student lines and computes the class average. | Extract weighted_score(marks) and letter_grade(score), leaving build_report to compose the report. |
+| Duplicate code | The student score and class average use identical if/elif chains to select A, B, C or F. | Extract letter_grade(score) and call it in both places. |
+| Magic numbers | Both grading chains contain the unexplained thresholds 85, 70 and 50. | Introduce GRADE_A = 85, GRADE_B = 70 and GRADE_C = 50 and use them in letter_grade. |
+
+These are readability and maintenance issues, not changes to the report requirements. Preserve all current output and leave tests/test_report.py unchanged during refactoring.

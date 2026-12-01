@@ -11,3 +11,8 @@ The automated project test run completed with 56 passed, including all four supp
 ## What I rejected and why
 
 No AI suggestions have been rejected so far. Refactoring has been deferred until the later tasks so that this commit preserves the starter implementation.
+
+
+### Task 2 assistance
+
+Codex inspected build_report and generated the four-row code-smell table appended to NOTES.md, mapping each smell to the refactoring required by the manual. Existing lab notes were preserved. No production code or tests were changed in Task 2. Automated verification ran the full suite successfully with 56 passing tests. No generated suggestions have been rejected for this task; student review of the table is pending.
