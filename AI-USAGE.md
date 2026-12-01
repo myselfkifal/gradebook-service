@@ -32,3 +32,17 @@ Codex extracted the duplicate grading chains into letter_grade(score) and used i
 ### Task 6 assistance
 
 Codex replaced the student and class-average string concatenation with f-strings while preserving round(..., 1), spaces and newline characters. Final verification: 56 tests passed; ruff check . reported All checks passed; mypy report.py succeeded. git log for tests/test_report.py showed only its original addition in 194b6a5, and comparison against that commit showed no test changes. No suggestions were rejected for this task. The refactor branch is merged into main and both branches are published as the manual requires.
+
+## Lab 08
+
+### What AI generated
+
+Codex read the Lab 08 manual, provided Task 1 instructions, verified the repository baseline and appended this AI usage entry. The existing legacy-seams branch was reused because it already pointed to the latest main commit, c5fe55a.
+
+### What I checked
+
+Codex fetched origin and verified that local main, origin/main and the starting legacy-seams branch all pointed to c5fe55a. The working tree was clean before this entry. The baseline command .\.venv\Scripts\python.exe -m pytest -q completed with 56 passed in 3.50 seconds. No service code, report code or tests were changed in Task 1. Student terminal verification can be recorded after it is performed.
+
+### What I rejected and why
+
+No AI suggestions have been rejected for Task 1. Recreating the branch was unnecessary because legacy-seams already existed at the correct baseline.
