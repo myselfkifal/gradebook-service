@@ -249,3 +249,24 @@ Actual response in this project:
 Manual adaptation: the manual describes flat rows with string percentages "7.5" and "0". This implementation already returns nested student objects with numeric percentages. The test captures the actual existing contract rather than changing production code to match a different baseline. gradebook.py was not changed. Any public response format change must be considered separately from removing the global pct dependency.
 
 Verification: the new characterisation test passed; the complete suite passed with 57 tests.
+
+### Task 3 Dependency analysis
+
+Command: `rg -n "pct\(" gradebook.py tests`
+
+Observed callers before the signature change:
+
+- tests/test_pct.py:24: test_pct_weighted_percentage calls gradebook.pct("S1"). The loaded fixture patches gradebook.STATE.
+- tests/test_pct.py:30: test_mark_for_unknown_assessment_is_ignored calls gradebook.pct("S1"). The loaded fixture patches gradebook.STATE.
+- tests/test_properties.py:27: test_student_pct_never_exceeds_assessment_weight calls gradebook.pct("S1") within patch.object(gradebook, "STATE", state).
+- gradebook.py:48 is the function definition, not a caller.
+
+| Caller | Hidden dependency | Change needed |
+| --- | --- | --- |
+| test_pct_weighted_percentage | pct reads gradebook.STATE; loaded fixture patches that global | Use plain state fixture and pct(state, "S1"); retain expected values |
+| test_mark_for_unknown_assessment_is_ignored | pct reads patched global state | Use plain state fixture and pct(state, "S1") |
+| test_student_pct_never_exceeds_assessment_weight | patch.object replaces module STATE for pct | Pass the test's local state directly and remove the patch |
+| handle_get student detail route | Reads STATE directly; unlike the manual, does not call pct or include a percentage field | Preserve the current response; do not add a new field just to introduce a pct caller |
+| handle_get /report route | Reads STATE and independently calculates numeric percentages; does not call pct | Preserve existing nested numeric response and two-decimal rounding; do not substitute the one-decimal string-valued pct result |
+
+Repository difference: neither service route calls pct in this implementation. The route rows describe dependencies that actually exist, rather than inventing call sites. The standalone report.py module from Lab 07 is outside Lab 08 and will remain unchanged. The dependency seam to change is pct's marks and assessments input, supplied as an explicit state parameter.

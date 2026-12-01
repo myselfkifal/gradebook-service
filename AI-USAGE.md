@@ -50,3 +50,7 @@ No AI suggestions have been rejected for Task 1. Recreating the branch was unnec
 ### Task 2 assistance
 
 Codex inspected the existing HTTP fixture, send helper and report handler, then added test_report_lists_students_and_percentages_in_insertion_order. The test preserves the actual nested response and numeric values; the flat string-valued example in the manual does not match this repository. This difference was documented in NOTES.md instead of changing gradebook.py. The targeted test passed and the full suite passed with 57 tests. Changing the production response merely to match the manual example was rejected because characterisation must preserve current behavior.
+
+### Task 3 assistance
+
+Codex searched all pct calls in gradebook.py and tests and documented every call site and both service routes in NOTES.md. The routes were checked directly: neither calls pct in this repository. The analysis rejects adding percentage fields or replacing the numeric /report calculation with string-valued pct output because doing so would change the captured HTTP contract. No source or test behavior was changed in Task 3.
