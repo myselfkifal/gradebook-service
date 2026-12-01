@@ -58,3 +58,7 @@ Codex searched all pct calls in gradebook.py and tests and documented every call
 ### Task 4 assistance
 
 Codex added and ran the explicit-state test, observed its initial TypeError, updated pct and every existing test call, and removed the global patch from the property test. The formula, one-decimal rounding and no-marks string were preserved. Automated verification: 58 tests passed, including the unchanged HTTP characterisation test. No new HTTP response changes were introduced.
+
+### Task 5 assistance
+
+Codex added a test with independent deep-copied states and repeated interleaved percentage calls, including assertions that neither dictionary is mutated. Final automated checks passed: 59 tests, Ruff and mypy gradebook.py. report.py was verified unchanged. The response/rounding policy difference was documented rather than changed. The completed legacy-seams branch is merged into main and both branches are published as required by the manual.

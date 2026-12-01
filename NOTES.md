@@ -274,3 +274,11 @@ Repository difference: neither service route calls pct in this implementation. T
 ### Task 4 Explicit percentage state
 
 Added test_pct_accepts_explicit_state before changing pct. It failed with TypeError: pct() takes 1 positional argument but 2 were given. Updated the signature to pct(state: dict[str, Any], sid: str) and read marks and assessments from the supplied dictionary. Existing percentage tests now use the plain state fixture, with all expected values preserved. The property test passes local state directly; patch.object was removed. Neither service route called pct in this baseline, so their existing HTTP behavior was retained. report.py was unchanged. Full suite after the change: 58 passed.
+
+### Task 5 Isolation and final verification
+
+The isolation test creates two deep-copied states with the same student S1 and A1 assessment but different marks (15 versus 4). Repeated interleaved calls return "7.5" for the first and "2.0" for the second. Both state dictionaries remain identical to their snapshots after calculation.
+
+Final checks: pytest -q: 59 passed; ruff check .: All checks passed; mypy gradebook.py: Success. The HTTP characterisation test continues to pass with the original nested student records, numeric percentages and insertion order. All actual pct callers now pass their local state explicitly; the property test no longer uses patch.object. The two production routes never called pct in this implementation and retain their existing calculations and response. report.py is unchanged from Lab 07.
+
+Behaviour to consider separately: pct rounds to one decimal and returns strings, while GET /report rounds to two decimals and returns numeric values. Unifying this policy would be a separate behavior/API change and was deliberately excluded from the dependency refactor.
