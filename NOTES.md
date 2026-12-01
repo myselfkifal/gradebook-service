@@ -270,3 +270,7 @@ Observed callers before the signature change:
 | handle_get /report route | Reads STATE and independently calculates numeric percentages; does not call pct | Preserve existing nested numeric response and two-decimal rounding; do not substitute the one-decimal string-valued pct result |
 
 Repository difference: neither service route calls pct in this implementation. The route rows describe dependencies that actually exist, rather than inventing call sites. The standalone report.py module from Lab 07 is outside Lab 08 and will remain unchanged. The dependency seam to change is pct's marks and assessments input, supplied as an explicit state parameter.
+
+### Task 4 Explicit percentage state
+
+Added test_pct_accepts_explicit_state before changing pct. It failed with TypeError: pct() takes 1 positional argument but 2 were given. Updated the signature to pct(state: dict[str, Any], sid: str) and read marks and assessments from the supplied dictionary. Existing percentage tests now use the plain state fixture, with all expected values preserved. The property test passes local state directly; patch.object was removed. Neither service route called pct in this baseline, so their existing HTTP behavior was retained. report.py was unchanged. Full suite after the change: 58 passed.

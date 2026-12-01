@@ -15,17 +15,22 @@ import gradebook
     pytest.param({"A1": 15, "A2": 40}, "31.5", id="A1=15,A2=40"),
 ])
 def test_pct_weighted_percentage(
-    loaded: dict[str, Any],
+    state: dict[str, Any],
     marks_input: dict[str, float],
     expected: str,
 ) -> None:
     for aid, score in marks_input.items():
-        loaded["marks"].append({"student": "S1", "assessment": aid, "score": score})
-    result = gradebook.pct("S1")
+        state["marks"].append({"student": "S1", "assessment": aid, "score": score})
+    result = gradebook.pct(state, "S1")
     assert result == expected
 
 
-def test_mark_for_unknown_assessment_is_ignored(loaded: dict[str, Any]) -> None:
-    loaded["marks"].append({"student": "S1", "assessment": "A99", "score": 15})
-    result = gradebook.pct("S1")
+def test_mark_for_unknown_assessment_is_ignored(state: dict[str, Any]) -> None:
+    state["marks"].append({"student": "S1", "assessment": "A99", "score": 15})
+    result = gradebook.pct(state, "S1")
     assert result == "0"
+
+
+def test_pct_accepts_explicit_state(state: dict[str, Any]) -> None:
+    state["marks"].append({"student": "S1", "assessment": "A1", "score": 15})
+    assert gradebook.pct(state, "S1") == "7.5"

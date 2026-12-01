@@ -45,16 +45,16 @@ def save() -> None:
 
 
 
-def pct(student_id: str) -> str:
+def pct(state: dict[str, Any], sid: str) -> str:
     """Return a student's weighted percentage as a string."""
     has_mark = False
     total = 0.0
-    for mark in STATE["marks"]:
-        if mark["student"] == student_id:
+    for mark in state["marks"]:
+        if mark["student"] == sid:
             aid = mark["assessment"]
-            if aid in STATE["assessments"]:
+            if aid in state["assessments"]:
                 has_mark = True
-                assessment = STATE["assessments"][aid]
+                assessment = state["assessments"][aid]
                 total += (mark["score"] / assessment["total"]) * assessment["weight"]
     if not has_mark:
         return "0"

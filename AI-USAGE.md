@@ -54,3 +54,7 @@ Codex inspected the existing HTTP fixture, send helper and report handler, then 
 ### Task 3 assistance
 
 Codex searched all pct calls in gradebook.py and tests and documented every call site and both service routes in NOTES.md. The routes were checked directly: neither calls pct in this repository. The analysis rejects adding percentage fields or replacing the numeric /report calculation with string-valued pct output because doing so would change the captured HTTP contract. No source or test behavior was changed in Task 3.
+
+### Task 4 assistance
+
+Codex added and ran the explicit-state test, observed its initial TypeError, updated pct and every existing test call, and removed the global patch from the property test. The formula, one-decimal rounding and no-marks string were preserved. Automated verification: 58 tests passed, including the unchanged HTTP characterisation test. No new HTTP response changes were introduced.

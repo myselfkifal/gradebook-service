@@ -1,7 +1,7 @@
 """Property-based tests with Hypothesis."""
 
 from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -23,5 +23,4 @@ def test_student_pct_never_exceeds_assessment_weight(scores: list[int]) -> None:
         mark = models.Mark(student="S1", assessment="A1", score=float(s))
         add_mark(state, mark, lambda: "2026-10-12 09:00:00", save)
 
-    with patch.object(gradebook, "STATE", state):
-        assert float(gradebook.pct("S1")) <= 10.0
+    assert float(gradebook.pct(state, "S1")) <= 10.0
