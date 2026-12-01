@@ -20,3 +20,7 @@ Codex inspected build_report and generated the four-row code-smell table appende
 ### Task 3 assistance
 
 Codex renamed only Python variable identifiers in report.py: r to student, t to score, g to grade, m to mark, sum_all to total_score, avg to average, ag to average_grade and text to report. String contents, calculations, grade thresholds and control flow were preserved. The full suite passed with 56 tests; tests/test_report.py was unchanged. No suggestions were rejected for this task.
+
+### Task 4 assistance
+
+Codex extracted the existing mark-accumulation loop into weighted_score(marks), with parameter and return type hints. build_report now calls that helper. The arithmetic and order of accumulation were preserved. The full suite passed with 56 tests, and tests/test_report.py remained unchanged. No suggestions were rejected for this task.
