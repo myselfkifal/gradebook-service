@@ -46,3 +46,7 @@ Codex fetched origin and verified that local main, origin/main and the starting 
 ### What I rejected and why
 
 No AI suggestions have been rejected for Task 1. Recreating the branch was unnecessary because legacy-seams already existed at the correct baseline.
+
+### Task 2 assistance
+
+Codex inspected the existing HTTP fixture, send helper and report handler, then added test_report_lists_students_and_percentages_in_insertion_order. The test preserves the actual nested response and numeric values; the flat string-valued example in the manual does not match this repository. This difference was documented in NOTES.md instead of changing gradebook.py. The targeted test passed and the full suite passed with 57 tests. Changing the production response merely to match the manual example was rejected because characterisation must preserve current behavior.

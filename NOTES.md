@@ -233,3 +233,19 @@ HEAD is now at bbef50b initial
 | Magic numbers | Both grading chains contain the unexplained thresholds 85, 70 and 50. | Introduce GRADE_A = 85, GRADE_B = 70 and GRADE_C = 50 and use them in letter_grade. |
 
 These are readability and maintenance issues, not changes to the report requirements. Preserve all current output and leave tests/test_report.py unchanged during refactoring.
+
+## Lab 08 Legacy Code Characterisation and Seams
+
+### Task 2 Observed HTTP contract
+
+The GET /report characterisation test uses students inserted as S2/Bilal then S1/Ayesha, A1 with weight 10 and total 20, and an S2 mark of 15. Status is 200 and insertion order is preserved.
+
+Actual response in this project:
+
+```json
+[{"student": {"id": "S2", "name": "Bilal"}, "percentage": 7.5}, {"student": {"id": "S1", "name": "Ayesha"}, "percentage": 0.0}]
+```
+
+Manual adaptation: the manual describes flat rows with string percentages "7.5" and "0". This implementation already returns nested student objects with numeric percentages. The test captures the actual existing contract rather than changing production code to match a different baseline. gradebook.py was not changed. Any public response format change must be considered separately from removing the global pct dependency.
+
+Verification: the new characterisation test passed; the complete suite passed with 57 tests.
