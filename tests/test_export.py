@@ -32,3 +32,9 @@ def test_unknown_format_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="unknown format"):
         export_report(ROWS, "xml", str(path))
     assert not path.exists()
+
+
+def test_text_export(tmp_path: Path) -> None:
+    path = tmp_path / "report.txt"
+    export_report(ROWS, "text", str(path))
+    assert path.read_text(encoding="utf8") == "S1 Ayesha 84.0\nS2 Bilal 40.0\n"

@@ -289,3 +289,7 @@ Behaviour to consider separately: pct rounds to one decimal and returns strings,
 ### Task 2 Responsibilities
 
 export_report has four jobs: (1) select and validate the requested format, (2) build CSV text, (3) build JSON text, and (4) write the text to a file. CSV and JSON rendering are extracted first; format selection and file writing are separated in later tasks.
+
+### Task 4 Test first
+
+test_text_export failed with ValueError: unknown format: text before implementation. The formatter and dictionary entry were then added using insertions only.

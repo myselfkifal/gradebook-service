@@ -87,3 +87,8 @@ AI assistance implemented separate csv and json rendering responsibilities and r
 ### Lab 9 Task 3
 
 AI assistance implemented select formatters through a strategy dictionary and ran the complete test suite successfully. The supplied three export tests were retained. No extra classes or unrequested formats were introduced. Student review and terminal verification can be recorded after they are performed.
+
+
+### Lab 9 Task 4
+
+AI assistance implemented add plain text format using insertions only and ran the complete test suite successfully. The supplied three export tests were retained. No extra classes or unrequested formats were introduced. Student review and terminal verification can be recorded after they are performed.

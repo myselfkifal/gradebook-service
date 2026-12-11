@@ -13,9 +13,16 @@ def to_json(rows: list[dict[str, Any]]) -> str:
     return json.dumps(rows, indent=2) + "\n"
 
 
+def to_text(rows: list[dict[str, Any]]) -> str:
+    return "".join(
+        f"{row['id']} {row['name']} {row['percentage']}\n" for row in rows
+    )
+
+
 FORMATTERS = {
     "csv": to_csv,
     "json": to_json,
+    "text": to_text,
 }
 
 
