@@ -92,3 +92,8 @@ AI assistance implemented select formatters through a strategy dictionary and ra
 ### Lab 9 Task 4
 
 AI assistance implemented add plain text format using insertions only and ran the complete test suite successfully. The supplied three export tests were retained. No extra classes or unrequested formats were introduced. Student review and terminal verification can be recorded after they are performed.
+
+
+### Lab 9 Task 5
+
+AI assistance implemented inject the file writer and test without files and ran the complete test suite successfully. The supplied three export tests were retained. No extra classes or unrequested formats were introduced. Student review and terminal verification can be recorded after they are performed.

@@ -1,4 +1,5 @@
 import json
+from collections.abc import Callable
 from typing import Any
 
 
@@ -33,7 +34,15 @@ def render(rows: list[dict[str, Any]], fmt: str) -> str:
     return formatter(rows)
 
 
-def export_report(rows: list[dict[str, Any]], fmt: str, path: str) -> None:
-    text = render(rows, fmt)
+def write_file(path: str, text: str) -> None:
     with open(path, "w", encoding="utf8") as f:
         f.write(text)
+
+
+def export_report(
+    rows: list[dict[str, Any]],
+    fmt: str,
+    path: str,
+    write: Callable[[str, str], None] = write_file,
+) -> None:
+    write(path, render(rows, fmt))
