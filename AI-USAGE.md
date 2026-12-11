@@ -97,3 +97,7 @@ AI assistance implemented add plain text format using insertions only and ran th
 ### Lab 9 Task 5
 
 AI assistance implemented inject the file writer and test without files and ran the complete test suite successfully. The supplied three export tests were retained. No extra classes or unrequested formats were introduced. Student review and terminal verification can be recorded after they are performed.
+
+### Lab 9 Task 6
+
+AI assistance documented how Tasks 2-5 apply Single Responsibility, Open/Closed and Dependency Inversion, and explained why function strategies are sufficient without an abstract class hierarchy. Final checks: 65 tests passed; Ruff passed; mypy export.py tests succeeded in 13 source files. The three supplied tests were verified unchanged from their initial commit; subsequent tests were appended. The solid branch is merged into main and both branches are pushed as the manual requires. No reports or screenshots are uploaded.

@@ -293,3 +293,21 @@ export_report has four jobs: (1) select and validate the requested format, (2) b
 ### Task 4 Test first
 
 test_text_export failed with ValueError: unknown format: text before implementation. The formatter and dictionary entry were then added using insertions only.
+
+### Task 6 Principles and stopping point
+
+- Task 2: Single Responsibility separates CSV and JSON rendering from orchestration.
+- Task 3: Open/Closed uses a dictionary of formatter functions instead of editing a conditional chain.
+- Task 4: Open/Closed extends behavior by adding to_text and one registry entry. git diff --numstat export.py showed zero deletions before the commit.
+- Task 5: Dependency Inversion accepts a writer parameter. A fake writer records calls without touching files, while write_file remains the default for existing callers.
+
+An abstract Formatter class and one subclass per format would add ceremony without shared state or a real inheritance requirement. Every formatter already has the same callable shape; a dictionary of functions is sufficient. Liskov Substitution means replacement formatters/writers must keep their promised contracts; Interface Segregation means accepting the small callable needed instead of a larger interface.
+
+The three supplied tests were preserved exactly after initial transcription, and only new tests were appended. The output contract remains unchanged; CSV quoting improvements and unrequested formats are outside this lab.
+
+### Task 6 Final verification
+
+- Full suite: 65 tests passed after Task 5; the supplied export tests still pass alongside text-format and fake-writer tests.
+- ruff check .: All checks passed.
+- mypy export.py tests: Success, no issues found in 13 source files.
+- No report documents or screenshots are included in these commits.
