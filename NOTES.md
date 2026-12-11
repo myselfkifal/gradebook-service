@@ -282,3 +282,10 @@ The isolation test creates two deep-copied states with the same student S1 and A
 Final checks: pytest -q: 59 passed; ruff check .: All checks passed; mypy gradebook.py: Success. The HTTP characterisation test continues to pass with the original nested student records, numeric percentages and insertion order. All actual pct callers now pass their local state explicitly; the property test no longer uses patch.object. The two production routes never called pct in this implementation and retain their existing calculations and response. report.py is unchanged from Lab 07.
 
 Behaviour to consider separately: pct rounds to one decimal and returns strings, while GET /report rounds to two decimals and returns numeric values. Unifying this policy would be a separate behavior/API change and was deliberately excluded from the dependency refactor.
+
+
+## Lab 09 SOLID Principles in Python
+
+### Task 2 Responsibilities
+
+export_report has four jobs: (1) select and validate the requested format, (2) build CSV text, (3) build JSON text, and (4) write the text to a file. CSV and JSON rendering are extracted first; format selection and file writing are separated in later tasks.

@@ -77,3 +77,8 @@ The latest main baseline passed 59 tests. The supplied export tests passed 3 tes
 ### What I rejected and why
 
 No suggestions have been rejected so far. Unrequested classes and format behavior changes will be avoided to preserve the manual's output contract.
+
+
+### Lab 9 Task 2
+
+AI assistance implemented separate csv and json rendering responsibilities and ran the complete test suite successfully. The supplied three export tests were retained. No extra classes or unrequested formats were introduced. Student review and terminal verification can be recorded after they are performed.
