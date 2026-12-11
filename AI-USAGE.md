@@ -62,3 +62,18 @@ Codex added and ran the explicit-state test, observed its initial TypeError, upd
 ### Task 5 assistance
 
 Codex added a test with independent deep-copied states and repeated interleaved percentage calls, including assertions that neither dictionary is mutated. Final automated checks passed: 59 tests, Ruff and mypy gradebook.py. report.py was verified unchanged. The response/rounding policy difference was documented rather than changed. The completed legacy-seams branch is merged into main and both branches are published as required by the manual.
+
+
+## Lab 9
+
+### What AI generated
+
+AI assistance transcribed the supplied export module and tests and will implement the six lab tasks in separate green commits. PDF line wrapping and import spacing were adapted without changing behavior.
+
+### What I checked
+
+The latest main baseline passed 59 tests. The supplied export tests passed 3 tests and the full Task 1 suite passed 62 tests. These automated checks were performed by the assistant; student terminal checks are pending.
+
+### What I rejected and why
+
+No suggestions have been rejected so far. Unrequested classes and format behavior changes will be avoided to preserve the manual's output contract.
