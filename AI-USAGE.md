@@ -82,3 +82,8 @@ No suggestions have been rejected so far. Unrequested classes and format behavio
 ### Lab 9 Task 2
 
 AI assistance implemented separate csv and json rendering responsibilities and ran the complete test suite successfully. The supplied three export tests were retained. No extra classes or unrequested formats were introduced. Student review and terminal verification can be recorded after they are performed.
+
+
+### Lab 9 Task 3
+
+AI assistance implemented select formatters through a strategy dictionary and ran the complete test suite successfully. The supplied three export tests were retained. No extra classes or unrequested formats were introduced. Student review and terminal verification can be recorded after they are performed.
