@@ -319,3 +319,17 @@ The three supplied tests were preserved exactly after initial transcription, and
 
 - First bad commit: `2daf85551f186729196f95393c1ca78741451c03` (`Tidy can_sit_exam`)
 - Cause: Changed `percent >= MINIMUM` to `percent > MINIMUM`, so `can_sit_exam(75)` returned `False`.
+
+## Task 6: Reflections
+
+### (a) How is merge different from rebase?
+
+A merge combines two branches by keeping both lines of history and adding a merge commit where they join. A rebase replays your branch's commits on top of the latest `main`, creating a straight linear history with new commit hashes.
+
+### (b) Why must you not rebase pushed commits?
+
+Rebasing rewrites history and creates brand-new commit hashes. If other people already pulled the old commits, rebasing those shared commits causes their history to diverge from yours, leading to confusing duplicate commits and merge problems.
+
+### (c) Why did the given test of `ranking.py` pass although the code had problems?
+
+The starter test only checked one normal case (`{"Ayesha": 84.0, "Bilal": 40.0}` and a single call to `honour_list("Ayesha")`). It never tested a `0.0` top mark, an empty dictionary, or a second call to `honour_list`, so all three defects stayed hidden until code review and edge-case tests exposed them.
