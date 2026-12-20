@@ -9,4 +9,5 @@ def can_sit_exam(percent: float) -> bool:
 
 
 def classes_needed(held: int) -> int:
+    """Classes a student must attend."""
     return math.ceil(held * MINIMUM / 100)
