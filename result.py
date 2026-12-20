@@ -15,3 +15,8 @@ def letter(percentage: float) -> str:
 def passed(percentage: float) -> bool:
     """Return True if the percentage meets the pass mark."""
     return percentage >= PASS_MARK
+
+
+def add_bonus(percentage: float, bonus: float) -> float:
+    """Return percentage plus bonus, capped at 100."""
+    return min(percentage + bonus, 100)
