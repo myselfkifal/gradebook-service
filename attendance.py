@@ -1,3 +1,5 @@
+"""Attendance rules."""
+
 import math
 
 MINIMUM = 75
