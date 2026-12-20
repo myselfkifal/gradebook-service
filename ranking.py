@@ -1,5 +1,7 @@
 def top_student(marks: dict[str, float]) -> str:
     """Return the name of the student with the highest percentage."""
+    if not marks:
+        raise ValueError("marks cannot be empty")
     best = ""
     highest = float("-inf")
     for name, percentage in marks.items():
@@ -11,6 +13,8 @@ def top_student(marks: dict[str, float]) -> str:
 
 def class_average(marks: dict[str, float]) -> float:
     """Return the average percentage of the class."""
+    if not marks:
+        raise ValueError("marks cannot be empty")
     total = 0.0
     for percentage in marks.values():
         total += percentage
