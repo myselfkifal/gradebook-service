@@ -21,7 +21,9 @@ def class_average(marks: dict[str, float]) -> float:
     return total / len(marks)
 
 
-def honour_list(name: str, names: list[str] = []) -> list[str]:
+def honour_list(name: str, names: list[str] | None = None) -> list[str]:
     """Add a name to the list and return it."""
+    if names is None:
+        names = []
     names.append(name)
     return names

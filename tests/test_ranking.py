@@ -19,3 +19,8 @@ def test_empty_class_raises_value_error() -> None:
         top_student({})
     with pytest.raises(ValueError):
         class_average({})
+
+
+def test_honour_list_starts_fresh_each_call() -> None:
+    assert honour_list("Ayesha") == ["Ayesha"]
+    assert honour_list("Bilal") == ["Bilal"]
