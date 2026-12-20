@@ -1,7 +1,7 @@
 def top_student(marks: dict[str, float]) -> str:
     """Return the name of the student with the highest percentage."""
     best = ""
-    highest = 0.0
+    highest = float("-inf")
     for name, percentage in marks.items():
         if percentage > highest:
             best = name
