@@ -101,3 +101,18 @@ AI assistance implemented inject the file writer and test without files and ran 
 ### Lab 9 Task 6
 
 AI assistance documented how Tasks 2-5 apply Single Responsibility, Open/Closed and Dependency Inversion, and explained why function strategies are sufficient without an abstract class hierarchy. Final checks: 65 tests passed; Ruff passed; mypy export.py tests succeeded in 13 source files. The three supplied tests were verified unchanged from their initial commit; subsequent tests were appended. The solid branch is merged into main and both branches are pushed as the manual requires. No reports or screenshots are uploaded.
+
+
+## Lab 10
+
+### What AI generated
+
+AI assistance transcribed the supplied starter files (`result.py`, `tests/test_result.py`, `make_history.py`, `ranking.py`, `tests/test_ranking.py`) from the Lab 10 manual and helped execute each Git workflow step (small commits, merge conflict resolution, rebase, bisect, code review, and final checks).
+
+### What I checked
+
+Verified that the latest Lab 09 commits were preserved on `main`, and ran `pytest` before every commit. All new code and review findings are checked against the manual rules, plus `ruff check .` and `mypy`.
+
+### What I rejected and why
+
+No AI suggestions were rejected during setup. `make_history.py` is kept untracked and deleted after Task 4 as required, and no reports or screenshots are committed to GitHub.
