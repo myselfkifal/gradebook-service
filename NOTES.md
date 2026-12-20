@@ -314,3 +314,8 @@ The three supplied tests were preserved exactly after initial transcription, and
 
 
 # Lab 10 notes
+
+## Task 4: Bisect result
+
+- First bad commit: `2daf85551f186729196f95393c1ca78741451c03` (`Tidy can_sit_exam`)
+- Cause: Changed `percent >= MINIMUM` to `percent > MINIMUM`, so `can_sit_exam(75)` returned `False`.
