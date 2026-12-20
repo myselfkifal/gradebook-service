@@ -6,3 +6,12 @@ def test_letters() -> None:
     assert letter(70) == "B"
     assert letter(55) == "C"
     assert letter(10) == "F"
+
+
+def test_letter_boundaries() -> None:
+    assert letter(80) == "A"
+    assert letter(79.9) == "B"
+    assert letter(65) == "B"
+    assert letter(64.9) == "C"
+    assert letter(50) == "C"
+    assert letter(49.9) == "F"
