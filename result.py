@@ -2,7 +2,7 @@ PASS_MARK = 50
 
 
 def letter(percentage: float) -> str:
-    """Turn a percentage into a letter grade."""
+    """Grade a percentage from 0 to 100."""
     if percentage >= 80:
         return "A"
     if percentage >= 65:
