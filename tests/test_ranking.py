@@ -1,0 +1,8 @@
+from ranking import class_average, honour_list, top_student
+
+
+def test_normal_class() -> None:
+    marks = {"Ayesha": 84.0, "Bilal": 40.0}
+    assert top_student(marks) == "Ayesha"
+    assert class_average(marks) == 62.0
+    assert honour_list("Ayesha") == ["Ayesha"]
