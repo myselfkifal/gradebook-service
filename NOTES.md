@@ -345,3 +345,28 @@ The starter test only checked one normal case (`{"Ayesha": 84.0, "Bilal": 40.0}`
 ## Task 3: Locked dependencies
 - Four packages requested in `[project.optional-dependencies] dev`: `pytest`, `ruff`, `mypy`, `build`.
 - Two transitive packages in `requirements.txt` that were not requested directly: `pluggy==1.6.0` and `iniconfig==2.3.0` (installed automatically as dependencies of `pytest`).
+
+## Task 4: Drift test
+After running `pip install pytest==8.0.0` and `python lock.py`, `git diff requirements.txt` showed:
+```diff
+-pytest==9.1.1
++pytest==8.0.0
+```
+Restored with `git checkout requirements.txt`, `pip install -r requirements.txt`, and `python lock.py`; `git diff requirements.txt` printed nothing again.
+
+## Task 5: Wheel packaging
+- Built `dist\gradebook_service-0.1.0-py3-none-any.whl` and `dist\gradebook_service-0.1.0.tar.gz`.
+- Files **inside** the wheel: `attendance.py`, `errors.py`, `export.py`, `gradebook.py`, `models.py`, `ranking.py`, `report.py`, `result.py`, `rules.py`, plus `gradebook_service-0.1.0.dist-info/` (`METADATA`, `WHEEL`, `top_level.txt`, `RECORD`).
+- Project files **not** inside the wheel: `tests/`, `lock.py`, `requirements.txt`, `README.md`, `NOTES.md`, `REVIEW.md`, `AI-USAGE.md`, `pytest.ini`, and local reports/screenshots.
+- Installed the wheel in a clean `..\wheel-test` virtual environment; running `import result; print(result.letter(70))` printed `B`.
+
+## Task 6: Reflections
+
+### (a) Range or pin — when do you use each?
+Use a **version range** (like `pytest>=8`) in `pyproject.toml` to declare what compatible versions your project accepts. Use an **exact pin** (like `pytest==9.1.1`) in `requirements.txt` to lock the exact versions of every package (including transitive dependencies) so everyone gets the same environment.
+
+### (b) Why is `requirements.txt` committed but `.venv` is not?
+`requirements.txt` is a tiny text file that lets anyone rebuild the exact environment on any OS, and changes show clearly in `git diff`. `.venv` is a large, machine-specific folder of binaries and installed packages that can always be recreated from `requirements.txt`.
+
+### (c) Why test the setup steps on a fresh copy?
+Your existing machine already has cached packages, old files, or global tools that can hide missing steps. Testing on a fresh clone proves a new teammate or server can actually follow `README.md` from scratch and pass `pytest`.
