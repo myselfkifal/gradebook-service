@@ -131,3 +131,18 @@ Verified that all Lab 10 commits were preserved on `main`, and ran `pytest`, `ru
 ### What I rejected and why
 
 No AI suggestions were rejected. Build artifacts (`dist/`, `build/`, `*.egg-info/`), `.venv/`, reports, and screenshots are excluded from Git.
+
+
+## Lab 12
+
+### What AI generated
+
+AI assistance created the GitHub Actions workflow `.github/workflows/ci.yml`, added the `ruff` and `mypy` quality gates, configured the Python 3.11/3.12/3.13 matrix and pip cache, added the CI status badge to `README.md`, and documented the Lab 12 checks and reflections in `NOTES.md`.
+
+### What I checked
+
+Ran `pytest`, `ruff check .`, and `mypy lock.py result.py attendance.py ranking.py export.py tests` locally before pushing each workflow change. Verified YAML indentation and pushed the branches to GitHub.
+
+### What I rejected and why
+
+No AI suggestions were rejected. Reports and screenshots remain local and are not committed to GitHub.
