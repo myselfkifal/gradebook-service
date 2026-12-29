@@ -116,3 +116,18 @@ Verified that the latest Lab 09 commits were preserved on `main`, and ran `pytes
 ### What I rejected and why
 
 No AI suggestions were rejected during setup. `make_history.py` is kept untracked and deleted after Task 4 as required, and no reports or screenshots are committed to GitHub.
+
+
+## Lab 11
+
+### What AI generated
+
+AI assistance transcribed `lock.py` and the `pyproject.toml` project metadata from the Lab 11 manual, updated `.gitignore`, `.gitattributes`, `README.md`, and `NOTES.md`, and ran the build, lockfile, drift, wheel, and fresh-clone verification steps.
+
+### What I checked
+
+Verified that all Lab 10 commits were preserved on `main`, and ran `pytest`, `ruff check .`, and `mypy` across the project modules and tests.
+
+### What I rejected and why
+
+No AI suggestions were rejected. Build artifacts (`dist/`, `build/`, `*.egg-info/`), `.venv/`, reports, and screenshots are excluded from Git.

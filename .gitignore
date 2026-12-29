@@ -24,3 +24,8 @@ screenshots_lab05/
 
 # Lab 6 screenshots stay local
 screenshots_lab06/
+
+# Reproducible builds
+dist/
+build/
+*.egg-info/
