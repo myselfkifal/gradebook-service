@@ -370,3 +370,28 @@ Use a **version range** (like `pytest>=8`) in `pyproject.toml` to declare what c
 
 ### (c) Why test the setup steps on a fresh copy?
 Your existing machine already has cached packages, old files, or global tools that can hide missing steps. Testing on a fresh clone proves a new teammate or server can actually follow `README.md` from scratch and pass `pytest`.
+
+
+# Lab 12 notes
+
+## Task 1: First CI workflow
+- Workflow file: `.github/workflows/ci.yml` (runs on `push` and `pull_request` on `ubuntu-latest` with Python `3.12`).
+- Run name: `CI` (pushed on branch `ci`, commit `a0e4c33`).
+
+## Task 3: Red build on `bad`
+- Failed step: `ruff check .`
+- Error line: `F401 [*] os imported but unused --> result.py:1:8`
+- Earlier steps that passed: `actions/checkout@v4`, `actions/setup-python@v5`, `pip install -r requirements.txt`, `pip install -e . --no-deps`, and `python -m pytest`.
+- Why the job is red anyway: Because `ruff check .` is a quality gate; any step returning a non-zero exit code stops the job and marks the whole run failed.
+- Fixed in commit `2ff18b7` by removing the unused `import os` from `result.py`.
+
+## Task 6: Reflections
+
+### (a) What is a quality gate?
+A quality gate is an automated check (such as `pytest`, `ruff check .`, or `mypy`) that must pass before code can be merged. If any gate fails (turns red), the workflow stops and signals "do not merge."
+
+### (b) What can a matrix find that one Python version cannot?
+A matrix runs the same tests and checks across multiple Python versions (`3.11`, `3.12`, `3.13`). It catches syntax differences, deprecated or removed standard-library features, and package compatibility issues that only fail on one specific Python version.
+
+### (c) Why protect `main`?
+Branch protection prevents direct pushes and blocks merging a pull request while checks are red. It ensures `main` stays green and verified even if someone forgets to run tests locally.
