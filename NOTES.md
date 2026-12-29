@@ -333,3 +333,11 @@ Rebasing rewrites history and creates brand-new commit hashes. If other people a
 ### (c) Why did the given test of `ranking.py` pass although the code had problems?
 
 The starter test only checked one normal case (`{"Ayesha": 84.0, "Bilal": 40.0}` and a single call to `honour_list("Ayesha")`). It never tested a `0.0` top mark, an empty dictionary, or a second call to `honour_list`, so all three defects stayed hidden until code review and edge-case tests exposed them.
+
+
+# Lab 11 notes
+
+## Task 1: Baseline environment
+- Python version: `Python 3.12.10`
+- pytest version: `9.1.1`
+- Why a classmate installing `pytest` next month could get a different version: Because `pip install pytest` without a pin always installs the newest compatible release available on PyPI at that time, so newer versions (with changed behavior, warnings, or sub-dependencies) can be installed on another machine.
