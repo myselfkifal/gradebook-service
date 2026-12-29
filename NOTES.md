@@ -370,3 +370,10 @@ Use a **version range** (like `pytest>=8`) in `pyproject.toml` to declare what c
 
 ### (c) Why test the setup steps on a fresh copy?
 Your existing machine already has cached packages, old files, or global tools that can hide missing steps. Testing on a fresh clone proves a new teammate or server can actually follow `README.md` from scratch and pass `pytest`.
+
+
+# Lab 12 notes
+
+## Task 1: First CI workflow
+- Workflow file: `.github/workflows/ci.yml` (runs on `push` and `pull_request` on `ubuntu-latest` with Python `3.12`).
+- Run name: `CI` (pushed on branch `ci`, commit `a0e4c33`).
