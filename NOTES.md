@@ -341,3 +341,7 @@ The starter test only checked one normal case (`{"Ayesha": 84.0, "Bilal": 40.0}`
 - Python version: `Python 3.12.10`
 - pytest version: `9.1.1`
 - Why a classmate installing `pytest` next month could get a different version: Because `pip install pytest` without a pin always installs the newest compatible release available on PyPI at that time, so newer versions (with changed behavior, warnings, or sub-dependencies) can be installed on another machine.
+
+## Task 3: Locked dependencies
+- Four packages requested in `[project.optional-dependencies] dev`: `pytest`, `ruff`, `mypy`, `build`.
+- Two transitive packages in `requirements.txt` that were not requested directly: `pluggy==1.6.0` and `iniconfig==2.3.0` (installed automatically as dependencies of `pytest`).
